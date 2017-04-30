@@ -117,3 +117,10 @@ Polymer 컴포넌트 계속 뒤지다 보니 Bower Component를 디자인 컴포
 싶다면 Ctrl + Alt + Delete를 통해서 작업관리자의 프로세스 상에서 electron이라 되어 있는 부분을 프로세스 끝내기를 한다던가
 
 CMD 상에서 taskkill 명령어를 사용할 수 있습니다. [taskkill /f /pid 프로세스 아이디(<-3000번을 쓰니 3000이라고 쓰면되겠죠)]
+
+⋇Note-App Total flow
+-Used FrameWork
+1) Front :: Polymer 2) Back :: Express 3) DB :: SQLite
+
+1. Cmd창에서 Node app.js 명령어를 통해 이제는 단순 로컬 브라우저 상이 아닌 서버와 통신할 수 있는 상태로 실행한다. 그다음 index.html의 href = My-App.html페이지를 통해 개발자가 따로 개발해 두었던 Polymer Library 기반 Frontend Page에 접근한다. 사용자는 여기서 입출력을 통해 어플리케이션과 상호작용 할 수 있다. NoteApp 프론트 페이지와 서버가 통신할 수 있게 하는 로직은 Express Backend가 route라는 개념을 통해 제공한다. Write-view에서 구현되어 있는 편집기에 내용을 작성하고 Save버튼을 누르게 되면 내용과 Save를 클릭한 이벤트가 <form>태그를 통해 묶음으로 전달되고 Save클릭 이벤트는 내용을 데이터베이스 상에 전달하겠다는 명령으로 받아들여지고 작성된 내용은 content라는 변수상에 들어가 DB내에 존재하게 된다.(by rest_api.js write) 하나의 노트를 작성하고 제출 할 때마다 DB에 기록이 되고 다시 새로 기록할 수 있는 노트를 갖게 되는 이유를 살펴보면 <form>형태의 묶음으로 입력을 전달할 때 action이라는 Request URL = /api/add를 호출하게 되는데 이때 app.js에서는 api = new rest_api()라는 하나의 라우터 객체가 생성하게 하여 계속해서 DB상에 기록할 수 있게 되고 온전히 write request가 이루어지면 write-view페이지의 window.location.href = '/'; 문장을 통해 처음 아무것도 기록되어 있지않은 새창을 띄우게 하여 새로 기록할 수 있는 노 트를 가지게 된다. 라우팅개념인 rest_api.js가 write-view와 DB간의 통신통로 역할을 한다는 것을 알아두어야 하겠다. 
+2. 이번엔 Memories-view가 Write-view에서 Save를 누를 때 갱신되는 원리를 살펴보도록 한다. Save버튼을 누르게 되면 <form>태그 내의 method = post도 같이 전달이 되는데 이것은 Memories-view에서 app.js에게 Request URL = /api/list를 호출하게 하여 라우터 rest-api.js 상에서 list메소드를 통해 배열하나를 생성하여 DB의 내용각각의 ID 1개씩을 Push를 통해 담아 하나의 Paper당 한 ID의 content를 표시하게 한다.    
